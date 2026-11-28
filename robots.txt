@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://joshuakiempisty99-dotcom.github.io/magic-hands/sitemap.xml
