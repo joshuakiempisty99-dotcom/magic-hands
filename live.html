@@ -72,6 +72,16 @@ h1{font-size:21px;font-weight:700;letter-spacing:-.3px}
 .lock img{width:84px;height:84px;border-radius:24px;margin-bottom:16px}
 .lock p{color:var(--mut);font-size:14px;line-height:1.5}
 .foot{text-align:center;color:#4b4b60;font-size:11px;margin-top:16px}
+.fun{display:flex;flex-direction:column;gap:9px}
+.frow{display:flex;align-items:center;gap:10px;font-size:13px}
+.frow .fl{width:118px;color:#c9c9dd}
+.ftrack{flex:1;height:22px;background:rgba(255,255,255,.05);border-radius:7px;overflow:hidden}
+.ffill{height:100%;border-radius:7px;background:linear-gradient(90deg,#7c3aed,#22d3ee);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.frow .fv{width:56px;text-align:right;font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px}
+.pill b{margin-left:6px}
+.note{color:var(--mut);font-size:12px;margin-top:10px;line-height:1.45}
 .fade{animation:f .5s ease both}@keyframes f{from{opacity:0;transform:translateY(6px)}}
 </style>
 </head>
@@ -120,11 +130,25 @@ h1{font-size:21px;font-weight:700;letter-spacing:-.3px}
     var tasks=d.tasks.length?d.tasks.map(function(t){return '<div class="task">'+esc(t.note)+'<div class="m">'+esc(t.user)+' · '+esc(ago(t.at))+'</div></div>'}).join("")
       :'<div class="empty">This fills in once version two is live and people start using it.</div>';
 
+    var ins=d.insights||{funnel:{signed_up:0,connected:0,used:0,came_back:0},sources:{},retention:{eligible:0,returned:0},top_tasks:[]};
+    var f=ins.funnel, top=Math.max(1,f.signed_up);
+    function frow(l,v){var p=Math.round(v/top*100);return '<div class="frow"><span class="fl">'+l+'</span><div class="ftrack"><div class="ffill" style="width:'+p+'%"></div></div><span class="fv">'+v+' · '+p+'%</span></div>'}
+    var funnel='<div class="fun">'+frow("Signed up",f.signed_up)+frow("Connected a PC",f.connected)+frow("Used it",f.used)+frow("Came back",f.came_back)+'</div>';
+    var biggest=[["connecting a computer",f.signed_up-f.connected],["first use",f.connected-f.used],["coming back",f.used-f.came_back]].sort(function(a,b){return b[1]-a[1]})[0];
+    funnel+= f.signed_up? '<div class="note">Biggest drop-off right now: '+esc(biggest[0])+'. That is the step to improve first.</div>':'';
+    var srcs=Object.keys(ins.sources||{}).map(function(k){return '<span class="pill">'+esc(k)+'<b>'+ins.sources[k]+'</b></span>'}).join("")||'<div class="empty">No data yet.</div>';
+    var r=ins.retention, ret=r.eligible?Math.round(r.returned/r.eligible*100)+"%":"—";
+    var avg=ins.avg_commands_per_active_user==null?"—":ins.avg_commands_per_active_user;
+    var topt=(ins.top_tasks||[]).length?ins.top_tasks.map(function(t){return '<div class="task">'+esc(t.note)+'<div class="m">'+t.n+' time'+(t.n>1?'s':'')+' this month</div></div>'}).join(""):'<div class="empty">Fills in once version two is live.</div>';
     app.innerHTML=
       '<header><div class="brand"><img src="live-icon-192.png" alt=""><div><h1>Magic Hands</h1><div class="sub">Real users since launch</div></div></div>'+
       '<div class="live"><span class="pulse" id="pulse"></span><span id="upd">'+esc(ago(d.updated))+'</span></div></header>'+
       '<div class="hero"><div class="l">Total users</div><div class="v">'+k.users+'</div><div class="s"><b>'+k.new24+'</b> new today · <b>'+k.online+'</b> online now</div></div>'+
       '<div class="grid">'+tile("Computers",k.computers,"All time")+tile("Online now",k.online,"Last 2 minutes")+tile("Commands",k.commands24,"Last 24 hours")+tile("Success",k.commands24?Math.round(k.ok24/k.commands24*100)+"%":"—","Last 24 hours")+'</div>'+
+      '<div class="card"><h2>Your funnel</h2>'+funnel+'</div>'+
+      '<div class="grid">'+tile("Came back next day",ret,r.eligible?r.returned+" of "+r.eligible+" users":"Needs a day of data")+tile("Uses per active user",avg,"Commands each")+'</div>'+
+      '<div class="card"><h2>Where users come from</h2><div class="pills">'+srcs+'</div></div>'+
+      '<div class="card"><h2>Top uses this month</h2>'+topt+'</div>'+
       '<div class="card"><h2>Last 7 days<span class="legend"><span><i style="background:#8b5cf6"></i>Sign-ups</span><span><i style="background:#22d3ee"></i>Commands</span></span></h2><div class="chart">'+cols+'</div></div>'+
       '<div class="card"><h2>Users</h2>'+users+'</div>'+
       '<div class="card"><h2>What people are doing</h2>'+tasks+'</div>'+
