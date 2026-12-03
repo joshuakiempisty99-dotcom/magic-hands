@@ -150,7 +150,7 @@ h1{font-size:21px;font-weight:700;letter-spacing:-.3px}
       '<div class="card"><h2>Where users come from</h2><div class="pills">'+srcs+'</div></div>'+
       '<div class="card"><h2>Top uses this month</h2>'+topt+'</div>'+
       '<div class="card"><h2>Last 7 days<span class="legend"><span><i style="background:#8b5cf6"></i>Sign-ups</span><span><i style="background:#22d3ee"></i>Commands</span></span></h2><div class="chart">'+cols+'</div></div>'+
-      '<div class="card"><h2>Users</h2>'+users+'</div>'+
+      ((d.flags&&d.flags.length)?'<div class="card" style="border:1px solid #ef4444"><h2>Safety flags</h2>'+d.flags.map(function(f){return '<div class="task">'+(f.severity==="severe"?'<b style="color:#ef4444">SERIOUS</b> ':'<b style="color:#f59e0b">Review</b> ')+esc(f.note)+'<div class="m">'+esc(f.user)+(f.suspended?' · suspended automatically':'')+' · '+esc(ago(f.at))+'</div></div>'}).join("")+'</div>':'<div class="card"><h2>Safety</h2><div class="m">No safety flags. Harmful requests show up here, and anything sexual involving a minor suspends the account automatically.</div></div>')+'<div class="card"><h2>Users</h2>'+users+'</div>'+
       '<div class="card"><h2>What people are doing</h2>'+tasks+'</div>'+
       '<div class="foot">Updates every 20 seconds · Your own and test accounts are hidden</div>';
     if(prevUsers!==null&&k.users>prevUsers&&navigator.vibrate)navigator.vibrate([60,40,60]);
